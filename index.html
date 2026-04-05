@@ -1,0 +1,401 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0d0d">
+<title>CashTrack</title>
+<link rel="manifest" href="manifest.json">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+body { background: #0d0d0d; color: #fff; min-height: 100vh; }
+.screen { display: none; padding: 20px; max-width: 480px; margin: 0 auto; padding-bottom: 100px; }
+.screen.active { display: block; }
+.onboard { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 30px; }
+.logo { font-size: 80px; margin-bottom: 20px; }
+h1 { font-size: 32px; font-weight: 900; text-align: center; margin-bottom: 8px; }
+.sub { color: #666; font-size: 15px; text-align: center; margin-bottom: 40px; }
+input { width: 100%; background: #1a1a1a; border: 1px solid #333; border-radius: 14px; padding: 16px; font-size: 18px; color: #fff; margin-bottom: 16px; outline: none; }
+input:focus { border-color: #4ECDC4; }
+.btn { width: 100%; padding: 18px; border-radius: 14px; border: none; font-size: 18px; font-weight: 900; cursor: pointer; }
+.btn-teal { background: #4ECDC4; color: #000; }
+.btn-white { background: #fff; color: #000; }
+.btn-red { background: #FF6B6B; color: #000; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-top: 20px; }
+.greeting { font-size: 24px; font-weight: 800; }
+.score-badge { background: #1a1a1a; border-radius: 16px; padding: 10px 14px; text-align: center; }
+.score-num { font-size: 18px; font-weight: 800; }
+.hero-card { background: #1a1a1a; border-radius: 20px; padding: 22px; margin-bottom: 16px; }
+.hero-label { font-size: 11px; color: #555; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 6px; }
+.hero-amount { font-size: 44px; font-weight: 900; margin-bottom: 4px; }
+.hero-sub { font-size: 13px; color: #555; margin-bottom: 12px; }
+.score-bar { height: 6px; background: #2a2a2a; border-radius: 3px; overflow: hidden; }
+.score-fill { height: 6px; border-radius: 3px; transition: width 0.5s; }
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.stat-card { background: #1a1a1a; border-radius: 14px; padding: 14px; border-left: 3px solid; }
+.stat-value { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+.stat-label { font-size: 10px; color: #666; font-weight: 700; letter-spacing: 0.5px; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.add-btn { padding: 18px; border-radius: 16px; border: none; font-size: 16px; font-weight: 800; cursor: pointer; }
+.section-title { font-size: 11px; color: #444; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 14px; }
+.txn { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid #1e1e1e; cursor: pointer; }
+.txn-bubble { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.txn-desc { font-size: 14px; font-weight: 500; }
+.txn-meta { font-size: 12px; font-weight: 600; margin-top: 2px; }
+.txn-amt { font-size: 15px; font-weight: 700; margin-left: auto; white-space: nowrap; }
+.empty { text-align: center; padding: 60px 20px; }
+.empty-emoji { font-size: 60px; margin-bottom: 16px; }
+.empty-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.empty-desc { font-size: 14px; color: #555; }
+.tab-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #111; border-top: 0.5px solid #222; display: flex; padding: 12px 0 24px; max-width: 480px; margin: 0 auto; }
+.tab-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; }
+.tab-emoji { font-size: 20px; }
+.tab-label { font-size: 11px; color: #444; font-weight: 600; }
+.tab-label.active { color: #fff; }
+.tab-dot { width: 4px; height: 4px; border-radius: 2px; background: #4ECDC4; margin-top: 1px; }
+.add-screen { min-height: 100vh; padding: 20px; max-width: 480px; margin: 0 auto; }
+.back-btn { background: none; border: none; color: #4ECDC4; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 20px; padding: 0; }
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #1a1a1a; border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+.mode-btn { padding: 10px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; background: transparent; color: #555; }
+.mode-btn.active { color: #000; }
+.step-badge { font-size: 11px; color: #444; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 8px; }
+.big-q { font-size: 28px; font-weight: 900; margin-bottom: 24px; line-height: 1.3; }
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.cat-btn { border-radius: 16px; padding: 16px; border-width: 1.5px; border-style: solid; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; background: none; }
+.cat-emoji { font-size: 32px; }
+.cat-name { font-size: 13px; font-weight: 700; text-align: center; }
+.input-wrap { border-radius: 14px; border-width: 1.5px; border-style: solid; padding: 16px; margin-bottom: 20px; background: #1a1a1a; }
+.input-wrap input { border: none; background: transparent; padding: 0; font-size: 17px; font-weight: 500; margin: 0; }
+.amount-wrap { display: flex; align-items: center; border-radius: 14px; border-width: 1.5px; border-style: solid; padding: 16px; margin-bottom: 24px; background: #1a1a1a; }
+.dollar { font-size: 36px; font-weight: 900; margin-right: 8px; }
+.amount-input { border: none; background: transparent; font-size: 44px; font-weight: 900; color: #fff; flex: 1; width: 100%; outline: none; }
+.action-btn { width: 100%; padding: 18px; border-radius: 16px; border: none; font-size: 17px; font-weight: 800; cursor: pointer; color: #000; }
+.delete-hint { font-size: 11px; color: #2a2a2a; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div id="onboard" class="onboard">
+  <div class="logo">💰</div>
+  <h1>CashTrack</h1>
+  <p class="sub">Your personal money tracker</p>
+  <input type="text" id="name-input" placeholder="What is your name?" />
+  <button class="btn btn-teal" onclick="saveName()">Lets go! 🚀</button>
+</div>
+
+<div id="home-screen" class="screen">
+  <div class="header">
+    <div>
+      <div class="greeting" id="greeting">Hey there!</div>
+      <div style="font-size:13px;color:#666;margin-top:2px">Your money, your rules</div>
+    </div>
+    <div class="score-badge">
+      <div id="score-emoji">🟢</div>
+      <div class="score-num" id="score-num">100</div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-label">BALANCE</div>
+    <div class="hero-amount" id="balance-amt" style="color:#4ECDC4">+$0.00</div>
+    <div class="hero-sub" id="score-label">Crushing it!</div>
+    <div class="score-bar"><div class="score-fill" id="score-fill" style="width:100%;background:#4ECDC4"></div></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card" style="border-left-color:#4ECDC4">
+      <div class="stat-value" id="total-earned" style="color:#4ECDC4">+$0.00</div>
+      <div class="stat-label">EARNED</div>
+    </div>
+    <div class="stat-card" style="border-left-color:#FF6B6B">
+      <div class="stat-value" id="total-spent" style="color:#FF6B6B">-$0.00</div>
+      <div class="stat-label">SPENT</div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="add-btn" style="background:#fff;color:#000" onclick="showAdd('expense')">💸 Expense</button>
+    <button class="add-btn" style="background:#4ECDC4;color:#000" onclick="showAdd('income')">💰 Income</button>
+  </div>
+  <div class="section-title">RECENT ACTIVITY</div>
+  <div id="txn-list"></div>
+  <div class="tab-bar">
+    <button class="tab-btn" onclick="showTab('home')"><span class="tab-emoji">🏠</span><span class="tab-label active" id="tab-home">Home</span></button>
+    <button class="tab-btn" onclick="showTab('week')"><span class="tab-emoji">📅</span><span class="tab-label" id="tab-week">Week</span></button>
+    <button class="tab-btn" onclick="showTab('month')"><span class="tab-emoji">🗓️</span><span class="tab-label" id="tab-month">Month</span></button>
+  </div>
+</div>
+
+<div id="week-screen" class="screen">
+  <div style="padding-top:20px;font-size:28px;font-weight:900;margin-bottom:20px">This Week 📅</div>
+  <div id="week-content"></div>
+  <div class="tab-bar">
+    <button class="tab-btn" onclick="showTab('home')"><span class="tab-emoji">🏠</span><span class="tab-label" id="tab-home2">Home</span></button>
+    <button class="tab-btn" onclick="showTab('week')"><span class="tab-emoji">📅</span><span class="tab-label active" id="tab-week2">Week</span></button>
+    <button class="tab-btn" onclick="showTab('month')"><span class="tab-emoji">🗓️</span><span class="tab-label" id="tab-month2">Month</span></button>
+  </div>
+</div>
+
+<div id="month-screen" class="screen">
+  <div style="padding-top:20px;font-size:28px;font-weight:900;margin-bottom:20px">This Month 🗓️</div>
+  <div id="month-content"></div>
+  <div class="tab-bar">
+    <button class="tab-btn" onclick="showTab('home')"><span class="tab-emoji">🏠</span><span class="tab-label" id="tab-home3">Home</span></button>
+    <button class="tab-btn" onclick="showTab('week')"><span class="tab-emoji">📅</span><span class="tab-label" id="tab-week3">Week</span></button>
+    <button class="tab-btn" onclick="showTab('month')"><span class="tab-emoji">🗓️</span><span class="tab-label active" id="tab-month3">Month</span></button>
+  </div>
+</div>
+
+<div id="add-screen" class="add-screen" style="display:none">
+  <button class="back-btn" onclick="hideAdd()">← Back</button>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="mode-expense" onclick="setMode('expense')" style="background:#FF6B6B">💸 Expense</button>
+    <button class="mode-btn" id="mode-income" onclick="setMode('income')">💰 Income</button>
+  </div>
+  <div id="step1">
+    <div class="step-badge">STEP 1 OF 3</div>
+    <div class="big-q" id="step1-q">What category?</div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+  <div id="step2" style="display:none">
+    <div class="step-badge">STEP 2 OF 3</div>
+    <div class="big-q" id="step2-q">What did you buy?</div>
+    <div class="input-wrap" id="step2-wrap">
+      <input type="text" id="desc-input" placeholder="e.g. Woolworths groceries" />
+    </div>
+    <button class="action-btn" id="step2-btn" onclick="goStep3()">Next →</button>
+  </div>
+  <div id="step3" style="display:none">
+    <div class="step-badge">STEP 3 OF 3</div>
+    <div class="big-q">How much?</div>
+    <div style="color:#666;font-size:15px;margin-bottom:20px" id="step3-preview"></div>
+    <div class="amount-wrap" id="amount-wrap">
+      <div class="dollar" id="dollar-sign">$</div>
+      <input class="amount-input" type="number" id="amt-input" placeholder="0.00" step="0.01" />
+    </div>
+    <button class="action-btn" id="step3-btn" onclick="submitEntry()">Add it!</button>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {name:'Food & Drink',emoji:'🍔',color:'#FF6B6B'},
+  {name:'Rent & Housing',emoji:'🏠',color:'#4ECDC4'},
+  {name:'Transport',emoji:'🚗',color:'#45B7D1'},
+  {name:'Shopping',emoji:'🛍️',color:'#F7DC6F'},
+  {name:'Health',emoji:'💊',color:'#A8E6CF'},
+  {name:'Entertainment',emoji:'🎮',color:'#FF8B94'},
+  {name:'Utilities',emoji:'⚡',color:'#B4A7D6'},
+  {name:'Other',emoji:'💸',color:'#FFD93D'},
+];
+const INCOME_CATS = [
+  {name:'Salary',emoji:'💼',color:'#4ECDC4'},
+  {name:'Freelance',emoji:'💻',color:'#45B7D1'},
+  {name:'Cash Job',emoji:'💵',color:'#FFD93D'},
+  {name:'Side Hustle',emoji:'🚀',color:'#FF8B94'},
+  {name:'Gift',emoji:'🎁',color:'#A8E6CF'},
+  {name:'Investment',emoji:'📈',color:'#B4A7D6'},
+  {name:'Government',emoji:'🏛️',color:'#F7DC6F'},
+  {name:'Other Income',emoji:'💰',color:'#4ECDC4'},
+];
+
+let expenses = JSON.parse(localStorage.getItem('ct_expenses')||'[]');
+let income = JSON.parse(localStorage.getItem('ct_income')||'[]');
+let userName = localStorage.getItem('ct_name')||'';
+let mode = 'expense';
+let selectedCat = null;
+let currentStep = 1;
+
+function formatDate(iso){
+  const d=new Date(iso),now=new Date(),diff=now-d;
+  if(diff<60000)return'just now';
+  if(diff<3600000)return Math.floor(diff/60000)+'m ago';
+  if(diff<86400000)return Math.floor(diff/3600000)+'h ago';
+  if(diff<172800000)return'yesterday';
+  return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+}
+
+function getScore(){
+  const spent=expenses.reduce((s,e)=>s+e.amt,0);
+  const earned=income.reduce((s,e)=>s+e.amt,0);
+  if(!earned&&!spent)return 100;
+  if(!earned)return Math.max(10,60-Math.floor(spent/100));
+  const r=spent/earned;
+  if(r<=0.5)return 100;
+  if(r<=0.7)return 85;
+  if(r<=0.9)return 65;
+  if(r<=1.0)return 45;
+  return 20;
+}
+
+function saveName(){
+  const n=document.getElementById('name-input').value.trim();
+  if(!n){alert('Enter your name!');return;}
+  userName=n;
+  localStorage.setItem('ct_name',n);
+  document.getElementById('onboard').style.display='none';
+  document.getElementById('home-screen').classList.add('active');
+  updateHome();
+}
+
+function updateHome(){
+  const spent=expenses.reduce((s,e)=>s+e.amt,0);
+  const earned=income.reduce((s,e)=>s+e.amt,0);
+  const bal=earned-spent;
+  const score=getScore();
+  document.getElementById('greeting').textContent='Hey '+userName+'!';
+  document.getElementById('balance-amt').textContent=(bal>=0?'+':'-')+'$'+Math.abs(bal).toFixed(2);
+  document.getElementById('balance-amt').style.color=bal>=0?'#4ECDC4':'#FF6B6B';
+  document.getElementById('total-earned').textContent='+$'+earned.toFixed(2);
+  document.getElementById('total-spent').textContent='-$'+spent.toFixed(2);
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-emoji').textContent=score>=70?'🟢':score>=50?'🟡':'🔴';
+  document.getElementById('score-fill').style.width=score+'%';
+  document.getElementById('score-fill').style.background=score>=70?'#4ECDC4':score>=50?'#FFD93D':'#FF6B6B';
+  document.getElementById('score-label').textContent=score>=90?'Crushing it!':score>=70?'Doing well':score>=50?'Watch out':'Overspending';
+  const all=[...expenses.map(e=>({...e,type:'expense'})),...income.map(e=>({...e,type:'income'}))].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const list=document.getElementById('txn-list');
+  if(!all.length){list.innerHTML='<div class="empty"><div class="empty-emoji">💰</div><div class="empty-title">Nothing yet!</div><div class="empty-desc">Add your first expense or income!</div></div>';return;}
+  list.innerHTML=all.slice(0,10).map(e=>`
+    <div class="txn" onclick="deleteEntry('${e.id}','${e.type}')">
+      <div class="txn-bubble" style="background:${e.color}33">${e.emoji}</div>
+      <div style="flex:1">
+        <div class="txn-desc">${e.desc}</div>
+        <div class="txn-meta" style="color:${e.color}">${e.cat} · ${formatDate(e.date)}</div>
+      </div>
+      <div class="txn-amt" style="color:${e.type==='income'?'#4ECDC4':'#FF6B6B'}">${e.type==='income'?'+':'-'}$${e.amt.toFixed(2)}</div>
+    </div>`).join('')+'<div class="delete-hint">Tap to delete</div>';
+}
+
+function deleteEntry(id,type){
+  if(!confirm('Delete this entry?'))return;
+  if(type==='expense')expenses=expenses.filter(e=>String(e.id)!==id);
+  else income=income.filter(e=>String(e.id)!==id);
+  localStorage.setItem('ct_expenses',JSON.stringify(expenses));
+  localStorage.setItem('ct_income',JSON.stringify(income));
+  updateHome();updateWeek();updateMonth();
+}
+
+function filterByPeriod(items,period){
+  const now=new Date();
+  if(period==='week'){const s=new Date();s.setHours(0,0,0,0);s.setDate(s.getDate()-s.getDay());return items.filter(e=>new Date(e.date)>=s);}
+  if(period==='month'){const s=new Date(now.getFullYear(),now.getMonth(),1);return items.filter(e=>new Date(e.date)>=s);}
+  return items;
+}
+
+function renderPeriod(exps,incs,container){
+  const spent=exps.reduce((s,e)=>s+e.amt,0);
+  const earned=incs.reduce((s,e)=>s+e.amt,0);
+  const bal=earned-spent;
+  const all=[...exps.map(e=>({...e,type:'expense'})),...incs.map(e=>({...e,type:'income'}))].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!all.length){container.innerHTML='<div class="empty"><div style="font-size:50px">🎉</div><div class="empty-title">Nothing yet!</div></div>';return;}
+  container.innerHTML=`
+    <div class="hero-card" style="margin-bottom:16px">
+      <div class="hero-label">BALANCE</div>
+      <div style="font-size:44px;font-weight:900;color:${bal>=0?'#4ECDC4':'#FF6B6B'}">${bal>=0?'+':'-'}$${Math.abs(bal).toFixed(2)}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <span style="color:#4ECDC4;font-weight:700">+$${earned.toFixed(2)} earned</span>
+        <span style="color:#FF6B6B;font-weight:700">-$${spent.toFixed(2)} spent</span>
+      </div>
+    </div>
+    ${all.map(e=>`
+      <div class="txn" onclick="deleteEntry('${e.id}','${e.type}')">
+        <div class="txn-bubble" style="background:${e.color}33">${e.emoji}</div>
+        <div style="flex:1">
+          <div class="txn-desc">${e.desc}</div>
+          <div class="txn-meta" style="color:${e.color}">${e.cat} · ${formatDate(e.date)}</div>
+        </div>
+        <div class="txn-amt" style="color:${e.type==='income'?'#4ECDC4':'#FF6B6B'}">${e.type==='income'?'+':'-'}$${e.amt.toFixed(2)}</div>
+      </div>`).join('')}
+    <div class="delete-hint">Tap to delete</div>`;
+}
+
+function updateWeek(){renderPeriod(filterByPeriod(expenses,'week'),filterByPeriod(income,'week'),document.getElementById('week-content'));}
+function updateMonth(){renderPeriod(filterByPeriod(expenses,'month'),filterByPeriod(income,'month'),document.getElementById('month-content'));}
+
+function showTab(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(tab+'-screen').classList.add('active');
+  document.querySelectorAll('.tab-label').forEach(l=>l.classList.remove('active'));
+  document.querySelectorAll('[id^="tab-'+tab+'"]').forEach(l=>l.classList.add('active'));
+  if(tab==='week')updateWeek();
+  if(tab==='month')updateMonth();
+  if(tab==='home')updateHome();
+}
+
+function showAdd(m){
+  mode=m;
+  document.getElementById('add-screen').style.display='block';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  setMode(m);
+  showStep(1);
+}
+
+function hideAdd(){
+  document.getElementById('add-screen').style.display='none';
+  document.getElementById('home-screen').classList.add('active');
+  updateHome();
+}
+
+function setMode(m){
+  mode=m;
+  const expBtn=document.getElementById('mode-expense');
+  const incBtn=document.getElementById('mode-income');
+  if(m==='expense'){expBtn.style.background='#FF6B6B';expBtn.style.color='#000';incBtn.style.background='transparent';incBtn.style.color='#555';}
+  else{incBtn.style.background='#4ECDC4';incBtn.style.color='#000';expBtn.style.background='transparent';expBtn.style.color='#555';}
+  showStep(1);
+}
+
+function showStep(n){
+  currentStep=n;
+  document.getElementById('step1').style.display=n===1?'block':'none';
+  document.getElementById('step2').style.display=n===2?'block':'none';
+  document.getElementById('step3').style.display=n===3?'block':'none';
+  if(n===1){
+    const cats=mode==='expense'?CATS:INCOME_CATS;
+    document.getElementById('step1-q').textContent=mode==='expense'?'What category?':'Type of income?';
+    document.getElementById('cat-grid').innerHTML=cats.map(c=>`
+      <button class="cat-btn" style="border-color:${c.color};background:${c.color}22" onclick="selectCat('${c.name}','${c.emoji}','${c.color}')">
+        <span class="cat-emoji">${c.emoji}</span>
+        <span class="cat-name" style="color:${c.color}">${c.name}</span>
+      </button>`).join('');
+  }
+}
+
+function selectCat(name,emoji,color){
+  selectedCat={name,emoji,color};
+  document.getElementById('step2-q').textContent=(mode==='expense'?'What did you buy? ':'Describe it ')+emoji;
+  document.getElementById('step2-wrap').style.borderColor=color;
+  document.getElementById('step2-btn').style.background=color;
+  document.getElementById('desc-input').value='';
+  showStep(2);
+}
+
+function goStep3(){
+  const d=document.getElementById('desc-input').value.trim();
+  if(!d){alert('Add a description!');return;}
+  document.getElementById('step3-preview').textContent=selectedCat.emoji+' '+d;
+  document.getElementById('dollar-sign').style.color=selectedCat.color;
+  document.getElementById('amount-wrap').style.borderColor=selectedCat.color;
+  document.getElementById('step3-btn').style.background=selectedCat.color;
+  document.getElementById('amt-input').value='';
+  showStep(3);
+}
+
+function submitEntry(){
+  const a=parseFloat(document.getElementById('amt-input').value);
+  const d=document.getElementById('desc-input').value.trim();
+  if(!a||a<=0){alert('Enter a valid amount!');return;}
+  const entry={id:Date.now(),cat:selectedCat.name,emoji:selectedCat.emoji,color:selectedCat.color,amt:a,desc:d,date:new Date().toISOString()};
+  if(mode==='expense'){expenses.push(entry);localStorage.setItem('ct_expenses',JSON.stringify(expenses));}
+  else{income.push(entry);localStorage.setItem('ct_income',JSON.stringify(income));}
+  hideAdd();
+}
+
+window.onload=function(){
+  if(userName){
+    document.getElementById('onboard').style.display='none';
+    document.getElementById('home-screen').classList.add('active');
+    updateHome();
+  }
+};
+</script>
+</body>
+</html>
